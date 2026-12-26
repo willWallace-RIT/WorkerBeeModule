@@ -6,3 +6,5 @@
 
 the intent is for this to offload a large portion of technical displacement with networked solution set
 post this kind of 20 Q's [20 questions workflow](https://github.com/willWallace-RIT/Caseworker20qs)
+
+[ITCH.IO](https://linkowski.itch.io/worker-bee-linkedin-module-demo-mockup)
