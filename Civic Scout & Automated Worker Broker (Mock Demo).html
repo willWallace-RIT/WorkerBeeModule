@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Civic Scout &amp; Automated Worker Broker (Mock Demo)</title>
+  <style>
+    /* Theme tokens: dark developer slate palette with accessible contrast */
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --card: #0b1220;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    /* Responsive three-column layout that adapts cleanly to tablet and mobile */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.35);
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      transition: border-color 0.15s ease;
+    }
+
+    .item:hover {
+      border-color: #475569;
+    }
+
+    .item:last-child {
+      margin-bottom: 0;
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    input:focus,
+    select:focus,
+    button:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    button {
+      background: var(--accent);
+      color: #041c26;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.84rem;
+      margin-top: 8px;
+      min-height: 36px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+      margin-left: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .queued {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .done {
+      background: rgba(34, 197, 94, 0.18);
+      color: var(--ok);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .status-banner {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      min-height: 34px;
+    }
+
+    pre {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.8rem;
+      overflow: auto;
+      max-height: 240px;
+      color: #cbd5e1;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .preview-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .preview-actions button {
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Civic Scout &amp; Automated Worker Broker (Mock Demo)</h1>
+      <div class="sub">
+        Standalone open-source prototype using synthetic civic feeds, mock caseworker/LinkedIn directory cards, and simulated US automated worker-bee dispatch. Zero LinkedIn scraping, zero credentials, and zero third-party network calls.
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Panel 1: Town Civic Problem Scout -->
+      <section class="panel" aria-labelledby="scout-heading">
+        <h2 id="scout-heading">1. Town Civic Problem Scout</h2>
+
+        <label for="townInput">Town / Municipality</label>
+        <input
+          id="townInput"
+          type="text"
+          placeholder="Town / Municipality (e.g., Avon, NY)"
+          value="Avon, NY"
+        />
+
+        <label for="problemInput">Scouted Civic Bottleneck</label>
+        <input
+          id="problemInput"
+          type="text"
+          placeholder="e.g., Senior transit stop accessibility &amp; route index"
+        />
+
+        <label for="workerProfileInput">US Automated Worker Weight Profile</label>
+        <select id="workerProfileInput">
+          <option value="US-Civic-Weights v1 (Accessibility &amp; Local Rules)">
+            US-Civic-Weights v1 (Accessibility &amp; Local Rules)
+          </option>
+          <option value="US-Ops-Weights v1 (Resource Directory &amp; Routing)">
+            US-Ops-Weights v1 (Resource Directory &amp; Routing)
+          </option>
+          <option value="US-Audit-Weights v1 (Compliance &amp; Gap Triage)">
+            US-Audit-Weights v1 (Compliance &amp; Gap Triage)
+          </option>
+        </select>
+
+        <div id="scoutFeedback" class="status-banner" role="status" aria-live="polite">
+          Non-displacement guardrail active: scouted tasks augment caseworkers and keep human sign-off mandatory.
+        </div>
+
+        <button id="addScoutBtn" type="button">Log Civic Problem &amp; Dispatch Worker Bee</button>
+
+        <div id="civicList" style="margin-top: 14px;"></div>
+      </section>
+
+      <!-- Panel 2: Caseworker & Scout Directory (Mock) -->
+      <section class="panel" aria-labelledby="directory-heading">
+        <h2 id="directory-heading">2. Caseworker &amp; Scout Directory (Mock)</h2>
+        <div id="caseworkerList"></div>
+        <div class="meta">
+          Clicking &ldquo;Draft Manual Brief&rdquo; generates a human-reviewed outreach draft for manual copy/paste&mdash;never automated LinkedIn messaging or scraping.
+        </div>
+      </section>
+
+      <!-- Panel 3: Automated Worker-Bee Jobs & Packet Preview -->
+      <section class="panel" aria-labelledby="jobs-heading">
+        <h2 id="jobs-heading">3. Automated Worker-Bee Jobs</h2>
+        <div id="jobList"></div>
+
+        <h2 style="margin-top: 16px;">Outreach / Audit Packet Preview</h2>
+        <pre id="packetBox">Select "Draft Manual Brief" or execute a simulated worker-bee job to inspect the generated packet.</pre>
+
+        <div class="preview-actions">
+          <button id="copyPacketBtn" type="button" class="secondary">Copy Packet</button>
+          <button id="clearPacketBtn" type="button" class="secondary">Reset Preview</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Central application state for civic problems, mock caseworkers, and worker-bee jobs
+    const state = {
+      problems: [
+        {
+          id: "CIV-101",
+          town: "Avon, NY",
+          title: "Fragmented senior & commuter transit/service directory",
+          nonDisplacementNote:
+            "Augments human caseworkers by indexing public hours & routes; keeps all triage decisions human-led.",
+          profile: "US-Ops-Weights v1 (Resource Directory & Routing)"
+        },
+        {
+          id: "CIV-102",
+          town: "Avon, NY",
+          title: "Unstandardized municipal grant & local aid intake checklist",
+          nonDisplacementNote:
+            "Scouts missing documentation steps early so staff spend less time chasing incomplete packets.",
+          profile: "US-Civic-Weights v1 (Accessibility & Local Rules)"
+        }
+      ],
+      caseworkers: [
+        {
+          id: "CW-01",
+          name: "Maya Lin (Mock Profile)",
+          role: "Community Resource Caseworker",
+          region: "Livingston / Monroe County",
+          focus: "Housing, benefits navigation & local referrals"
+        },
+        {
+          id: "CW-02",
+          name: "Devon Brooks (Mock Profile)",
+          role: "Civic Systems Scout & Coordinator",
+          region: "Regional Municipal Liaisons",
+          focus: "Service gaps, open-data cleanup & partner handoffs"
+        }
+      ],
+      jobs: []
+    };
+
+    // Safely escape text for dynamic HTML rendering
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function setFeedback(message) {
+      const el = document.getElementById("scoutFeedback");
+      if (el) el.textContent = message;
+    }
+
+    // Queue a simulated micro-task for a US-weighted worker-bee agent
+    function dispatchWorkerJob(problem) {
+      try {
+        const prefix = problem.profile.split(" ")[0] || "US-Civic";
+        const slug = prefix.toLowerCase().replace(/[^a-z0-9-]/g, "");
+        const job = {
+          jobId: "JOB-" + Math.floor(1000 + Math.random() * 9000),
+          civicId: problem.id,
+          town: problem.town,
+          task: problem.title,
+          workerBee: "us-bee-" + (slug || "civic"),
+          weightProfile: problem.profile,
+          status: "queued",
+          rateUnit: "1 Micro-Task Credit ($0.25 simulated)",
+          humanReviewRequired: true,
+          artifact: null
+        };
+        state.jobs.unshift(job);
+        render();
+        setFeedback(`Queued ${job.jobId} for "${problem.title}" (${problem.town}).`);
+      } catch (err) {
+        setFeedback("Unable to queue worker job: " + err.message);
+      }
+    }
+
+    // Execute a queued job locally and generate a structured audit artifact
+    function runWorkerJob(jobId) {
+      try {
+        const job = state.jobs.find((j) => j.jobId === jobId);
+        if (!job) return;
+
+        job.status = "done";
+        job.artifact = {
+          jobId: job.jobId,
+          civicId: job.civicId,
+          town: job.town,
+          workerBee: job.workerBee,
+          weightProfile: job.weightProfile,
+          payoutCredit: job.rateUnit,
+          summary: `Drafted structured intake checklist, eligibility fields, and local referral map for "${job.task}".`,
+          nonDisplacementCheck: "Passed — supports caseworker prep without automating case eligibility or replacing roles.",
+          humanReviewRequired: true
+        };
+
+        document.getElementById("packetBox").textContent = JSON.stringify(job.artifact, null, 2);
+        render();
+        setFeedback(`Completed ${job.jobId}. Human review artifact loaded in preview.`);
+      } catch (err) {
+        setFeedback("Error running worker job: " + err.message);
+      }
+    }
+
+    // Build a manual outreach brief for a mock caseworker profile without touching LinkedIn
+    function draftManualBrief(cwId) {
+      try {
+        const cw = state.caseworkers.find((item) => item.id === cwId);
+        if (!cw) return;
+
+        const activeProblem = state.problems[0] || {
+          town: "Local Municipality",
+          title: "Civic resource navigation gap",
+          nonDisplacementNote: "Designed to assist human caseworkers with structured prep."
+        };
+
+        const brief = [
+          `MANUAL OUTREACH BRIEF (Review & paste manually — zero automation)`,
+          `Recipient (Mock): ${cw.name} — ${cw.role}`,
+          `Region / Focus: ${cw.region} | ${cw.focus}`,
+          `Scouted Civic Need (${activeProblem.town}): ${activeProblem.title}`,
+          `Non-Displacement Framing: ${activeProblem.nonDisplacementNote}`,
+          `Proposed Pilot Step: Share a 1-page prototype brief and test whether a human-gated worker bee reduces intake prep overhead.`
+        ].join("\n");
+
+        document.getElementById("packetBox").textContent = brief;
+        setFeedback(`Generated manual outreach brief for ${cw.name}.`);
+      } catch (err) {
+        setFeedback("Could not generate outreach brief: " + err.message);
+      }
+    }
+
+    // Copy current packet text using standard execCommand fallback with visual status feedback
+    function copyPacketText() {
+      const box = document.getElementById("packetBox");
+      if (!box) return;
+      const text = box.textContent || "";
+
+      try {
+        const helper = document.createElement("textarea");
+        helper.value = text;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+        helper.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(helper);
+
+        setFeedback(ok ? "Packet copied to clipboard." : "Select text in the preview box to copy manually.");
+      } catch (err) {
+        setFeedback("Copy unavailable in this frame; select text manually.");
+      }
+    }
+
+    // Render all three panels and attach accessible event handlers
+    function render() {
+      const civicEl = document.getElementById("civicList");
+      civicEl.innerHTML = state.problems
+        .map(
+          (p) => `
+          <div class="item">
+            <div><strong>[${escapeHtml(p.id)}] ${escapeHtml(p.title)}</strong> (${escapeHtml(p.town)})</div>
+            <div class="meta">${escapeHtml(p.nonDisplacementNote)}</div>
+            <div class="meta">Worker Weights: ${escapeHtml(p.profile)}</div>
+            <button type="button" data-action="dispatch" data-id="${escapeHtml(p.id)}">
+              Queue Worker-Bee Job
+            </button>
+          </div>
+        `
+        )
+        .join("");
+
+      const cwEl = document.getElementById("caseworkerList");
+      cwEl.innerHTML = state.caseworkers
+        .map(
+          (cw) => `
+          <div class="item">
+            <div><strong>${escapeHtml(cw.name)}</strong> &mdash; ${escapeHtml(cw.role)}</div>
+            <div class="meta">${escapeHtml(cw.region)} &middot; Focus: ${escapeHtml(cw.focus)}</div>
+            <button type="button" data-action="brief" data-id="${escapeHtml(cw.id)}">
+              Draft Manual Brief
+            </button>
+          </div>
+        `
+        )
+        .join("");
+
+      const jobEl = document.getElementById("jobList");
+      if (!state.jobs.length) {
+        jobEl.innerHTML = `<div class="meta">No worker jobs queued yet. Add a civic problem or click "Queue Worker-Bee Job".</div>`;
+      } else {
+        jobEl.innerHTML = state.jobs
+          .map(
+            (j) => `
+            <div class="item">
+              <div>
+                <strong>${escapeHtml(j.jobId)}</strong> &middot; ${escapeHtml(j.workerBee)}
+                <span class="badge ${j.status === "done" ? "done" : "queued"}">${j.status.toUpperCase()}</span>
+              </div>
+              <div class="meta">${escapeHtml(j.town)}: ${escapeHtml(j.task)}</div>
+              <div class="meta">Metering: ${escapeHtml(j.rateUnit)} &middot; Human Gate: Required</div>
+              ${
+                j.status === "queued"
+                  ? `<button type="button" data-action="run" data-id="${escapeHtml(j.jobId)}">Execute Simulated Bee</button>`
+                  : `<button type="button" class="secondary" data-action="inspect" data-id="${escapeHtml(j.jobId)}">Inspect Artifact</button>`
+              }
+            </div>
+          `
+          )
+          .join("");
+      }
+    }
+
+    // Event delegation for dynamically rendered action buttons
+    document.addEventListener("click", (event) => {
+      const target = event.target.closest("button[data-action]");
+      if (!target) return;
+
+      const action = target.getAttribute("data-action");
+      const id = target.getAttribute("data-id");
+
+      if (action === "dispatch") {
+        const problem = state.problems.find((item) => item.id === id);
+        if (problem) dispatchWorkerJob(problem);
+      } else if (action === "run") {
+        runWorkerJob(id);
+      } else if (action === "brief") {
+        draftManualBrief(id);
+      } else if (action === "inspect") {
+        const job = state.jobs.find((item) => item.jobId === id);
+        if (job && job.artifact) {
+          document.getElementById("packetBox").textContent = JSON.stringify(job.artifact, null, 2);
+          setFeedback(`Loaded audit artifact for ${job.jobId}.`);
+        }
+      }
+    });
+
+    // Form submission handler for scouting a new town problem
+    document.getElementById("addScoutBtn").addEventListener("click", () => {
+      const townInput = document.getElementById("townInput");
+      const problemInput = document.getElementById("problemInput");
+      const profileInput = document.getElementById("workerProfileInput");
+
+      const town = (townInput.value || "").trim() || "Local Municipality";
+      const title = (problemInput.value || "").trim();
+      const profile = profileInput.value;
+
+      if (!title) {
+        setFeedback("Enter a scouted civic bottleneck before logging and dispatching a worker bee.");
+        problemInput.focus();
+        return;
+      }
+
+      const newProblem = {
+        id: "CIV-" + Math.floor(200 + Math.random() * 799),
+        town,
+        title,
+        nonDisplacementNote:
+          "Scouts a concrete town gap to assist local staff and residents without displacing existing roles.",
+        profile
+      };
+
+      state.problems.unshift(newProblem);
+      problemInput.value = "";
+      render();
+      dispatchWorkerJob(newProblem);
+    });
+
+    document.getElementById("copyPacketBtn").addEventListener("click", copyPacketText);
+
+    document.getElementById("clearPacketBtn").addEventListener("click", () => {
+      document.getElementById("packetBox").textContent =
+        'Select "Draft Manual Brief" or execute a simulated worker-bee job to inspect the generated packet.';
+      setFeedback("Preview reset.");
+    });
+
+    // Initial render on load
+    render();
+  </script>
+</body>
+</html>
